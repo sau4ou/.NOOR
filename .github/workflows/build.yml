@@ -21,6 +21,16 @@ jobs:
           ZIP_FILE=$(ls *.zip | head -n 1)
           unzip -o -q "$ZIP_FILE"
 
+      - name: Fix AppVM.kt location overload error
+        run: |
+          python3 -c "
+          import re
+          p = 'noor/app/src/main/java/app/noor/AppVM.kt'
+          s = open(p).read()
+          s = re.sub(r'(getCurrentLocation\s*\([^,]+,[^,]+,\s*)null(\s*,)', r'\1null as android.os.CancellationSignal?\2', s)
+          open(p, 'w').write(s)
+          "
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
