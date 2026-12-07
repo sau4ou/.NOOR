@@ -18,30 +18,19 @@ jobs:
       - name: Unzip project
         run: |
           set -e
-          ls -la
           ZIP_FILE=$(ls *.zip | head -n 1)
           unzip -o -q "$ZIP_FILE"
-          echo "--- Extracted files:"
-          find . -maxdepth 3 -name gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build debug APK
-        run: |
-          set -e
-          GRADLE_FILE=$(find . -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLE_FILE" ]; then
-            echo "Error: gradlew file not found!"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$GRADLE_FILE")
-          echo "Project folder: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
-          sed -i 's/\r$//' gradlew
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        working-directory: ./noor
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: noor-deen-apk
-          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+          path: "noor/app/build/outputs/apk/debug/app-debug.apk"
           
